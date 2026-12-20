@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; manifest-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <title>Sonora</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Title bar -->
+    <header id="titlebar">
+      <div class="tb-left">
+        <button class="tb-nav" id="menuBtn" title="Collapse sidebar"></button>
+        <div class="logo"><span class="logo-mark"></span>Sonora<span class="ym">&nbsp;Music</span></div>
+      </div>
+      <div class="tb-center">
+        <button class="tb-nav" id="navBack" title="Go back"></button>
+        <button class="tb-nav" id="navFwd" title="Go forward"></button>
+        <button class="tb-home" id="tbHome" title="Home"></button>
+        <div class="searchbox">
+          <span class="s-ico"></span>
+          <input id="globalSearch" placeholder="Search songs, albums, artists" autocomplete="off" spellcheck="false">
+          <button id="searchClear" class="s-clear hidden" title="Clear"></button>
+        </div>
+      </div>
+      <div class="tb-right">
+        <button class="pill-btn" id="importBtn">Upload music</button>
+        <button class="tb-win" data-win="min" title="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+        <button class="tb-win" data-win="max" title="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+        <button class="tb-win close" data-win="close" title="Close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+      </div>
+    </header>
+
+    <div id="body">
+      <!-- Sidebar -->
+      <aside id="sidebar">
+        <nav class="side-nav">
+          <button class="nav-item" data-nav="home" data-ico="home"><span class="ni"></span><span class="nl">Home</span></button>
+          <button class="nav-item" data-nav="explore" data-ico="explore"><span class="ni"></span><span class="nl">Explore</span></button>
+          <button class="nav-item" data-nav="library" data-ico="library"><span class="ni"></span><span class="nl">Library</span></button>
+        </nav>
+        <div class="lib-head">
+          <button class="lib-title" id="libTitle"><span class="i-lib"></span><span>Your Library</span></button>
+          <button class="icon-btn" id="newPlaylistBtn" title="Create playlist"></button>
+        </div>
+        <div class="chips" id="libChips">
+          <button class="chip" data-f="playlists">Playlists</button>
+          <button class="chip" data-f="artists">Artists</button>
+          <button class="chip" data-f="albums">Albums</button>
+        </div>
+        <div class="lib-tools">
+          <input id="libFilter" placeholder="Search in Your Library" spellcheck="false">
+          <select id="libSort" title="Sort by">
+            <option value="recent">Recents</option>
+            <option value="added">Recently added</option>
+            <option value="alpha">Alphabetical</option>
+          </select>
+        </div>
+        <nav id="libList"></nav>
+      </aside>
+      <div class="resizer" id="sideResizer"></div>
+
+      <!-- Main view -->
+      <main id="main">
+        <div id="mainBg"></div>
+        <div id="view"></div>
+      </main>
+
+      <!-- Right panel: now playing / queue / lyrics -->
+      <aside id="rightPanel" class="hidden">
+        <div class="rp-head">
+          <div class="rp-tabs">
+            <button data-rp="now" class="active">Now playing</button>
+            <button data-rp="queue">Up next</button>
+            <button data-rp="lyrics">Lyrics</button>
+          </div>
+          <button class="icon-btn" id="rpClose" title="Close"></button>
+        </div>
+        <div id="rpBody"></div>
+      </aside>
+    </div>
+
+    <!-- Player bar -->
+    <footer id="player">
+      <div class="pl-left">
+        <img id="npArt" class="np-art" alt="">
+        <div class="np-meta">
+          <div id="npTitle" class="np-title"></div>
+          <div id="npArtist" class="np-artist"></div>
+        </div>
+        <button class="icon-btn like" id="npLike" title="Save to Liked Songs"></button>
+      </div>
+      <div class="pl-center">
+        <div class="controls">
+          <button class="icon-btn" id="shuffleBtn" title="Shuffle (Ctrl+S)"></button>
+          <button class="icon-btn" id="prevBtn" title="Previous"></button>
+          <button class="play-btn" id="playBtn" title="Play (Space)"></button>
+          <button class="icon-btn" id="nextBtn" title="Next"></button>
+          <button class="icon-btn" id="repeatBtn" title="Repeat (Ctrl+R)"></button>
+        </div>
+        <div class="progress">
+          <span id="curTime">0:00</span><span class="sep">/</span>
+          <div class="slider" id="seek"><div class="fill"></div><div class="knob"></div></div>
+          <span id="durTime">0:00</span>
+        </div>
+      </div>
+      <div class="pl-right">
+        <button class="icon-btn" id="speedBtn" title="Playback speed">1x</button>
+        <button class="icon-btn" id="sleepBtn" title="Sleep timer"></button>
+        <button class="icon-btn" id="eqBtn" title="Equalizer"></button>
+        <button class="icon-btn" id="lyricsBtn" title="Lyrics"></button>
+        <button class="icon-btn" id="queueBtn" title="Up next"></button>
+        <button class="icon-btn" id="nowBtn" title="Now playing view"></button>
+        <button class="icon-btn" id="muteBtn" title="Mute (M)"></button>
+        <div class="slider vol" id="volume"><div class="fill"></div><div class="knob"></div></div>
+        <button class="icon-btn" id="miniBtn" title="Mini player"></button>
+        <button class="icon-btn" id="fullBtn" title="Full screen player (F)"></button>
+      </div>
+    </footer>
+
+    <!-- Full screen player (YouTube Music style) -->
+    <section id="fullPlayer" class="hidden">
+      <div class="fp-bg" id="fpBg"></div>
+      <button class="icon-btn fp-close" id="fpClose" title="Close (Esc)"></button>
+      <div class="fp-inner">
+        <div class="fp-left">
+          <img id="fpArt" alt="">
+          <canvas id="viz" width="600" height="120"></canvas>
+        </div>
+        <div class="fp-right">
+          <div class="rp-tabs fp-tabs">
+            <button data-fp="queue" class="active">Up next</button>
+            <button data-fp="lyrics">Lyrics</button>
+            <button data-fp="related">Related</button>
+          </div>
+          <div id="fpBody"></div>
+        </div>
+      </div>
+      <div class="fp-bottom">
+        <div class="fp-title" id="fpTitle"></div>
+        <div class="fp-artist" id="fpArtist"></div>
+      </div>
+    </section>
+
+    <!-- Mini player -->
+    <section id="miniPlayer" class="hidden">
+      <img id="miniArt" alt="">
+      <div class="mini-overlay">
+        <div class="mini-meta"><div id="miniTitle"></div><div id="miniArtist"></div></div>
+        <div class="mini-controls">
+          <button class="icon-btn" id="miniPrev"></button>
+          <button class="play-btn small" id="miniPlay"></button>
+          <button class="icon-btn" id="miniNext"></button>
+          <button class="icon-btn" id="miniExit" title="Back to full window"></button>
+        </div>
+        <div class="mini-progress"><div id="miniFill"></div></div>
+      </div>
+    </section>
+
+    <div id="dropOverlay" class="hidden"><div>Drop music files or folders to add them to your library</div></div>
+    <div id="importToast" class="hidden"><div class="it-title">Adding music…</div><div class="it-bar"><div></div></div><div class="it-name"></div></div>
+    <div id="toast"></div>
+    <div id="ctxMenu" class="hidden"></div>
+    <div id="modal" class="hidden"><div class="modal-card" id="modalCard"></div></div>
+  </div>
+  <audio id="audio" preload="auto" crossorigin="anonymous"></audio>
+  <script src="icons.js"></script>
+  <script src="vendor-mm.js"></script>
+  <script src="web-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
